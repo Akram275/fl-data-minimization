@@ -26,6 +26,8 @@ Published baselines and drift correctors (they need coreset_dp's selection on th
                  all clients
   mugrid         FedProx on all clients for mu in --mu-grid (chooses --prox-mu per dataset)
   lrgrid         SCAFFOLD on all clients for lr in --lr-grid (chooses --scaffold-lr per dataset)
+  ddem25         DDEM with a fixed K = --ddem-frac of the clients (default 25%, the smaller of the two values of
+                 DDEM's own experiments, which select 25% and 50% of the clients); independent of our selections
 K = coreset_dp's k when that selection was trained, otherwise coreset_neq's (e.g. FairFace attribute skew, where
 the drift-aware coreset needs about half of the clients).
 
@@ -147,7 +149,7 @@ def run(args, names, client_indices, labels, attrs, attr_names, attr_dims, datas
 def published(args, names, sizes, client_indices, labels, datasets, test_x, test_y, encoders, out_root, both_algo,
               record):
     """Published baselines and drift correctors (see the module docstring)."""
-    want = set(args.methods) & {'ddem', 'divfl', 'drift', 'mugrid', 'fedbary', 'lrgrid', 'scaffold'}
+    want = set(args.methods) & {'ddem', 'ddem25', 'divfl', 'drift', 'mugrid', 'fedbary', 'lrgrid', 'scaffold'}
     if not want:
         return
     full = out_root / '-' / 'full'
@@ -167,6 +169,21 @@ def published(args, names, sizes, client_indices, labels, datasets, test_x, test
         for gamma in args.gammas:
             for enc in encoders:
                 base = config_dir(out_root, enc, gamma, eps, args.rff_features)
+                if 'ddem25' in want and not (base / 'ddem25' / 'selection.json').exists():
+                    # DDEM with a fixed, method-independent K (--ddem-frac of the clients); under DP, from class
+                    # counts released with the Gaussian mechanism, as for 'ddem'
+                    from src.selection.ddem import ddem_scores
+                    K25 = max(1, int(round(args.ddem_frac * len(names))))
+                    counts = np.stack([np.bincount(labels[client_indices[c]], minlength=N_LABELS) for c in names])
+                    extra = {'K_from': f'fraction {args.ddem_frac:g} of the clients', 'b': 3.0}
+                    if np.isfinite(eps):
+                        from src.selection.dp_accounting import sigma_closed_form
+                        z = sigma_closed_form(eps, args.delta, 1)
+                        nrng = np.random.default_rng(1000 * args.noise_seed + 11)
+                        counts = np.maximum(counts + nrng.normal(0, z, counts.shape), 0.0)
+                        extra.update(noise_multiplier=z, eps=eps, delta=args.delta)
+                    order = np.argsort(-ddem_scores(counts, 3.0), kind='stable')
+                    record(base / 'ddem25', 'ddem25', [names[i] for i in order[:K25]], None, extra)
                 cs, k_from = None, None
                 for m in ('coreset_dp', 'coreset_neq'):
                     f = base / m / 'selection.json'
@@ -257,6 +274,7 @@ def main():
     p.add_argument('--max-record-frac', type=float, default=0.5, help="selections above this share are not trained")
     p.add_argument('--no-train', action='store_true', help="selection only")
     p.add_argument('--out', default="results")
+    p.add_argument('--ddem-frac', type=float, default=0.25, help="ddem25: K = this fraction of the clients")
     p.add_argument('--prox-mu', type=float, default=0.01, help="FedProx mu for --methods drift")
     p.add_argument('--mu-grid', type=float, nargs='+', default=[0.001, 0.01, 0.1, 1.0])
     p.add_argument('--full', action='store_true', help="drift/scaffold: also on all clients")

@@ -70,6 +70,7 @@ GPU=0 scripts/run_full_reference.sh   # FedAvg on all clients, centralized on al
 GPU=0 scripts/run_checks.sh           # coverage, robustness, centralized controls, accounting, cost -> checks/
 GPU=0 scripts/run_mia.sh              # distribution and membership inference                     -> mia_check/
 GPU=0 scripts/run_mia_dp.sh           # the same with DP-SGD training (eps2 = 8 and 1)             -> mia_check/
+GPU=0 scripts/run_ddem25.sh           # DDEM with K = 25% of the clients (its own setting)          -> results/
 ```
 
 Then the tables, numbers and figures:
@@ -89,12 +90,21 @@ Then the tables, numbers and figures:
 | independent accounting check | `run_checks.sh` (`privacy_check.py`, output in `checks/privacy_check.txt`) |
 | cost of selection | `run_checks.sh` (`overhead_benchmark.py`, output in `checks/overhead/`) |
 | a representative hides in its group, and its appendix | `run_mia.sh`, `run_mia_dp.sh` -> `make_mia_tables.py` |
+| DDEM at its own K (25% of the clients) | `run_ddem25.sh` |
 
 Runs are deterministic given the partition, sample, noise and model seeds (up to GPU nondeterminism in training,
 a few tenths of a point). Every script skips the outputs that already exist, so an interrupted launcher can be
 restarted.
 
 ## Notes
+
+- **DDEM's number of clients.** DDEM (Xu et al., IEEE Access 2024) ranks clients by a label-count score but takes
+  the number of selected clients K as an input: its Algorithm 1 receives K from the task publisher, and its
+  experiments select 25% and 50% of the clients. We run it in two ways. `--methods ddem` gives it the drift-aware
+  coreset's k, i.e. the number our stopping rule finds. `--methods ddem25` (`scripts/run_ddem25.sh`) uses
+  K = 25% of the clients (`--ddem-frac`), the smaller of its own two values and independent of our selections
+  (50% often exceeds half of the records, and such selections are not trained). DDEM's selection does not depend
+  on the encoder, so `run_ddem25.sh` runs it once per partition.
 
 - **Round 0 sampling.** By default (`--gamma0` unset), Round 0 uses the Round 1 sample (rate gamma = 0.5) and the
   selection's DP noise is calibrated for that single sample; this is the configuration that produced the
