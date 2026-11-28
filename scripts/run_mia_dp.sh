@@ -8,7 +8,7 @@ source "$(dirname "$0")/common.sh"
 EPS=${EPS:-"8 1"}
 for ds in $DATASETS; do
   ( for e in $EPS; do for s in $SEEDS; do
-      $PY -u mia_check.py $(part $ds $s) --encoders $(main_enc $ds) --dp-eps $e --dp-opt sgd --dp-batch 1024 \
+      $PY -u -m experiments.mia_check $(part $ds $s) --encoders $(main_enc $ds) --dp-eps $e --dp-opt sgd --dp-batch 1024 \
           --dp-lr 2 --tag dp$e
     done; done ) > logs/mia_dp_$ds.log 2>&1 &
 done

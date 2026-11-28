@@ -11,7 +11,7 @@ ground truth is the noise-free sketches of ALL records (gamma = 1, no DP, D = --
 coverage of the complete adaptive procedure. Each selection is scored with the ground-truth sketches (true score
 under the plain and the weighted reference). Output: checks/<--out>/<partition tag>.csv
 
-  python stopping_check.py images --dataset celeba --max-samples 0 --num-clients 100 --partition-on label --partition-seed 42
+  python -m experiments.stopping_check images --dataset celeba --max-samples 0 --num-clients 100 --partition-on label --partition-seed 42
 """
 import argparse
 from pathlib import Path
@@ -83,7 +83,7 @@ def main():
     add_partition_args(p)
     p.add_argument('--eps', type=float, nargs='+', default=[float('inf'), 4.0, 2.0, 1.0])
     p.add_argument('--delta', type=float, default=1e-5)
-    p.add_argument('--z', type=float, default=1.645, help="one-sided 95% normal quantile of the calibrated rule")
+    p.add_argument('--z', type=float, default=1.645, help="one-sided 95%% normal quantile of the calibrated rule")
     p.add_argument('--reps', type=int, default=1, help="independent sample + DP-noise draws (seeds + 0..reps-1)")
     p.add_argument('--gammas', type=float, nargs='+', default=[0.1])
     p.add_argument('--rffs', type=int, nargs='+', default=[256])

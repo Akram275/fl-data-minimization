@@ -15,7 +15,7 @@ Server side:
 Reference (what selection saves):
   train        FedAvg local training time per record (one epoch, GPU), model size (upload per round)
 
-  python overhead_benchmark.py celeba fairface acs_label acs_states sent_label
+  python -m experiments.overhead_benchmark celeba fairface acs_label acs_states sent_label
 Outputs: checks/overhead/<setting>.csv (one row per measurement: setting, item, variant, value, unit)
 """
 import argparse

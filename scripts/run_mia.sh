@@ -7,8 +7,8 @@
 # -> mia_check/<partition root>/<encoder>/{main,r100}/; tables: paper/make_mia_tables.py
 source "$(dirname "$0")/common.sh"
 for ds in $DATASETS; do
-  ( for s in $SEEDS; do $PY -u mia_check.py $(part $ds $s) --encoders $(main_enc $ds); done
-    $PY -u mia_check.py $(part $ds 42) --encoders $(main_enc $ds) --rounds 100 --tag r100 ) > logs/mia_$ds.log 2>&1 &
+  ( for s in $SEEDS; do $PY -u -m experiments.mia_check $(part $ds $s) --encoders $(main_enc $ds); done
+    $PY -u -m experiments.mia_check $(part $ds 42) --encoders $(main_enc $ds) --rounds 100 --tag r100 ) > logs/mia_$ds.log 2>&1 &
 done
 wait
 echo "ALL DONE $(date)"

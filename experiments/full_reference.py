@@ -3,8 +3,8 @@ Full-federation reference: FedAvg on ALL clients and centralized training on all
 their FL training splits), with the partition, model, FL budget and test pool of run_protocol.py. It does not
 depend on the encoder or the selection, so there is one run per partition.
 
-  python full_reference.py images --dataset celeba --max-samples 0 --num-clients 100 --partition-on label --partition-seed 42
-  python full_reference.py tabular --task ACSIncome --partition states
+  python -m experiments.full_reference images --dataset celeba --max-samples 0 --num-clients 100 --partition-on label --partition-seed 42
+  python -m experiments.full_reference tabular --task ACSIncome --partition states
 Outputs: <out>/<partition root>/full/{fl,cen}.csv
 """
 import argparse

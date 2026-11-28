@@ -5,7 +5,7 @@
 # -> results/<partition root>/-/full/fl_{fedprox_mu,scaffoldsgd_lr}*.csv
 source "$(dirname "$0")/common.sh"
 for ds in $DATASETS; do
-  $PY -u run_protocol.py $(part $ds 42) --encoders $(main_enc $ds) --methods mugrid lrgrid > logs/tuning_$ds.log 2>&1 &
+  $PY -u -m experiments.run_protocol $(part $ds 42) --encoders $(main_enc $ds) --methods mugrid lrgrid > logs/tuning_$ds.log 2>&1 &
 done
 wait
 $PY - <<'PY'

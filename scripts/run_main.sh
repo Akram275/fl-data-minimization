@@ -9,7 +9,7 @@
 #            without DP and at eps1 = 1.
 # FedProx mu and SCAFFOLD lr per dataset: from scripts/run_tuning.sh.
 source "$(dirname "$0")/common.sh"
-P="$PY -u run_protocol.py"
+P="$PY -u -m experiments.run_protocol"
 declare -A MU=( [celeba]=0.1 [fairface]=0.01 [acs]=1 [sent]=0.001 )
 declare -A LR=( [celeba]=0.03 [fairface]=0.01 [acs]=0.03 [sent]=0.3 )
 CORE="coreset_plain coreset_dp coreset_neq"

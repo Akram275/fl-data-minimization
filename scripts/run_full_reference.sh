@@ -2,7 +2,7 @@
 # FedAvg on all clients and centralized training on all records, for every partition of scripts/run_main.sh
 # (full_reference.py) -> results/<partition root>/full/
 source "$(dirname "$0")/common.sh"
-P="$PY -u full_reference.py"
+P="$PY -u -m experiments.full_reference"
 for s in $SEEDS; do
   for ds in $DATASETS; do
     $P $(part $ds $s) > logs/full_${ds}_$s.log 2>&1 &

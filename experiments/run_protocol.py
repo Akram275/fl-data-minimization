@@ -31,10 +31,10 @@ Published baselines and drift correctors (they need coreset_dp's selection on th
 K = coreset_dp's k when that selection was trained, otherwise coreset_neq's (e.g. FairFace attribute skew, where
 the drift-aware coreset needs about half of the clients).
 
-  python run_protocol.py images --dataset celeba --max-samples 0 --num-clients 100 --partition-on label --partition-seed 42
-  python run_protocol.py tabular --task ACSIncome --partition label --partition-seed 42 --encoders raw
-  python run_protocol.py images ... --eps 4 2 1 --methods coreset_dp coreset_neq ddem      (private selection)
-  python run_protocol.py images ... --gammas 0.1 0.2 1 --methods coreset_dp coreset_neq    (sampling-rate ablation)
+  python -m experiments.run_protocol images --dataset celeba --max-samples 0 --num-clients 100 --partition-on label --partition-seed 42
+  python -m experiments.run_protocol tabular --task ACSIncome --partition label --partition-seed 42 --encoders raw
+  python -m experiments.run_protocol images ... --eps 4 2 1 --methods coreset_dp coreset_neq ddem      (private selection)
+  python -m experiments.run_protocol images ... --gammas 0.1 0.2 1 --methods coreset_dp coreset_neq    (sampling-rate ablation)
 Outputs: <out>/<partition root>/<encoder>/g<gamma>_e<eps>[_D<D>]/<method>/{selection.json, fl.csv, cen.csv,
          rand_trial_<t>_{fl,cen}.csv}, and <out>/<partition root>/-/full/ for the runs on all clients.
 scripts/run_main.sh runs every configuration of the paper.

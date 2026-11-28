@@ -49,11 +49,11 @@ Outputs: mia_check/<partition root>/<enc>/<tag>/{targets/*.pt, refs/*.pt, scores
 
 Partition arguments as in scripts/run_main.sh (launchers: scripts/run_mia.sh, scripts/run_mia_dp.sh; tables:
 paper/make_mia_tables.py):
-  python mia_check.py images --dataset celeba --num-clients 100 --partition-seed 42 --encoders clip-b32
-  python mia_check.py images --dataset fairface --max-samples 80000 --num-clients 50 --partition-seed 42 --encoders clip-b32
-  python mia_check.py tabular --task ACSIncome --partition label --partition-seed 42 --encoders raw
-  python mia_check.py tabular --task Sent140 --partition label --tab-root conv_results_tabular_sent140_label --encoders minilm
-  python mia_check.py ... --rounds 100 --tag r100        (longer training: more memorization; no paper-run sanity check)
+  python -m experiments.mia_check images --dataset celeba --num-clients 100 --partition-seed 42 --encoders clip-b32
+  python -m experiments.mia_check images --dataset fairface --max-samples 80000 --num-clients 50 --partition-seed 42 --encoders clip-b32
+  python -m experiments.mia_check tabular --task ACSIncome --partition label --partition-seed 42 --encoders raw
+  python -m experiments.mia_check tabular --task Sent140 --partition label --tab-root conv_results_tabular_sent140_label --encoders minilm
+  python -m experiments.mia_check ... --rounds 100 --tag r100        (longer training: more memorization; no paper-run sanity check)
 """
 import argparse
 import json

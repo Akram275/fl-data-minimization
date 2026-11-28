@@ -5,7 +5,7 @@
 # states, Sent140 groups). DDEM's selection does not depend on the encoder, so it runs once per partition, on the
 # main encoder. Needs no other selection. -> results/<partition root>/<encoder>/g0.5_e<eps>_D128/ddem25/
 source "$(dirname "$0")/common.sh"
-P="$PY -u run_protocol.py"
+P="$PY -u -m experiments.run_protocol"
 M="--methods ddem25"
 for s in $SEEDS; do
   for ds in $DATASETS; do

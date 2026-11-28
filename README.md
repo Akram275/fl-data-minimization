@@ -23,15 +23,15 @@ private.
 | `src/embedding/` | frozen encoders (`encoders.py`) and the sketch primitives (`snapshots.py`) |
 | `src/federated_learning/torch_fl.py` | FedAvg, FedProx, SCAFFOLD, DivFL and centralized training |
 | `src/data/` | dataset loaders, ACS and Sent140 caches, Dirichlet partitions |
-| `src/experiment.py` | loading one client partition for the experiment scripts |
-| `run_protocol.py` | main pipeline: selection with every method, then FedAvg, centralized control and matched random federations |
-| `full_reference.py` | FedAvg on all clients and centralized training on all records |
-| `stopping_check.py` | coverage of the stopping rule (selection only) |
-| `selection_checks.py` | robustness: quadratic penalty, random-feature and sample seeds (selection only) |
-| `central_check.py` | why the coreset's records train below all records (centralized controls) |
-| `mia_check.py` | distribution and membership inference on the coreset, optionally with DP-SGD training |
-| `privacy_check.py` | independent check of the privacy accounting with Google's `dp_accounting` |
-| `overhead_benchmark.py` | client and server cost of the protocol |
+| `src/experiment.py` | loading one client partition for the experiments |
+| `experiments/run_protocol.py` | main pipeline: selection with every method, then FedAvg, centralized control and matched random federations |
+| `experiments/full_reference.py` | FedAvg on all clients and centralized training on all records |
+| `experiments/stopping_check.py` | coverage of the stopping rule (selection only) |
+| `experiments/selection_checks.py` | robustness: quadratic penalty, random-feature and sample seeds (selection only) |
+| `experiments/central_check.py` | why the coreset's records train below all records (centralized controls) |
+| `experiments/mia_check.py` | distribution and membership inference on the coreset, optionally with DP-SGD training |
+| `experiments/privacy_check.py` | independent check of the privacy accounting with Google's `dp_accounting` |
+| `experiments/overhead_benchmark.py` | client and server cost of the protocol |
 | `scripts/` | launchers of every experiment of the paper |
 | `paper/` | generators of the paper's tables, numbers and figures |
 
@@ -45,7 +45,8 @@ python3.10 -m venv .venv
 ```
 
 The launchers use `.venv/bin/python` when it exists (or `PY=...`), and the GPU given by `GPU=<id>` (default 0).
-All commands run from the repository root.
+All commands run from the repository root. The experiments are modules, run as
+`python -m experiments.<name> ...` (e.g. `python -m experiments.run_protocol --help`).
 
 ## Data
 
@@ -110,6 +111,6 @@ restarted.
   selection's DP noise is calibrated for that single sample; this is the configuration that produced the
   paper's results. `--gamma0 0.2` runs the two-sample design described in the paper, with an independent
   Round 0 sample of rate 0.2 and the matching calibration (`calibrate_two_samples`), which is what
-  `privacy_check.py` accounts.
+  `experiments/privacy_check.py` accounts.
 - **Random federations.** The matched random federations are seeded from the results path of the paper's runs
-  (`RANDOM_SEED_ROOT` in `run_protocol.py`), so they do not depend on `--out`.
+  (`RANDOM_SEED_ROOT` in `experiments/run_protocol.py`), so they do not depend on `--out`.

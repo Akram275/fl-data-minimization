@@ -13,7 +13,7 @@ selected client's records, same test set):
           decay over training is the same as in the paper's 20 epochs).
 
 Output: checks/central/<tag>.csv
-  python central_check.py images --dataset celeba --max-samples 0 --num-clients 100 --partition-on label --partition-seed 42
+  python -m experiments.central_check images --dataset celeba --max-samples 0 --num-clients 100 --partition-on label --partition-seed 42
 """
 import argparse
 import json

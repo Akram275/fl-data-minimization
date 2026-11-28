@@ -11,25 +11,25 @@
 source "$(dirname "$0")/common.sh"
 for s in $SEEDS; do
   for ds in $DATASETS; do
-    ( $PY -u stopping_check.py $(part $ds $s) --encoders $(encs $ds) --eps 1 --gammas 0.1 --rffs 256 \
+    ( $PY -u -m experiments.stopping_check $(part $ds $s) --encoders $(encs $ds) --eps 1 --gammas 0.1 --rffs 256 \
           --rules current calibrated --out coverage_single
-      $PY -u stopping_check.py $(part $ds $s) --encoders $(encs $ds) --eps inf 1 2 4 --gammas 0.5 --rffs 128 \
+      $PY -u -m experiments.stopping_check $(part $ds $s) --encoders $(encs $ds) --eps inf 1 2 4 --gammas 0.5 --rffs 128 \
           --taus 0.99 0.95 --rules calibrated ucb_all --reps 100 --out coverage
-      $PY -u selection_checks.py $(part $ds $s) --encoders $(encs $ds) ) > logs/checks_${ds}_$s.log 2>&1 &
+      $PY -u -m experiments.selection_checks $(part $ds $s) --encoders $(encs $ds) ) > logs/checks_${ds}_$s.log 2>&1 &
   done
 done
 wait
 for s in $SEEDS; do
   for ds in celeba fairface; do
-    ( [ $s = 42 ] && $PY -u central_check.py $(part $ds $s) --checks curve
-      $PY -u central_check.py $(part $ds $s) --checks steps
-      $PY -u central_check.py $(part $ds $s) --checks labelmatch
+    ( [ $s = 42 ] && $PY -u -m experiments.central_check $(part $ds $s) --checks curve
+      $PY -u -m experiments.central_check $(part $ds $s) --checks steps
+      $PY -u -m experiments.central_check $(part $ds $s) --checks labelmatch
       for m in ddem fedbary coreset_plain coreset_neq; do
-        $PY -u central_check.py $(part $ds $s) --checks steps --modes step-matched --methods $m --tag _$m
+        $PY -u -m experiments.central_check $(part $ds $s) --checks steps --modes step-matched --methods $m --tag _$m
       done ) > logs/central_${ds}_$s.log 2>&1 &
   done
 done
 wait
-$PY -u privacy_check.py > logs/privacy_check.log 2>&1
-$PY -u overhead_benchmark.py celeba fairface acs_label acs_states sent_label > logs/overhead.log 2>&1
+$PY -u -m experiments.privacy_check > logs/privacy_check.log 2>&1
+$PY -u -m experiments.overhead_benchmark celeba fairface acs_label acs_states sent_label > logs/overhead.log 2>&1
 echo "ALL DONE $(date)"
